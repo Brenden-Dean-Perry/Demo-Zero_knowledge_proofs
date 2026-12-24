@@ -1,0 +1,48 @@
+name: examples
+
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.x"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Python
+        run: |
+          python examples/python/color_balls.py
+          python examples/python/schnorr.py
+
+      - name: C# Schnorr
+        run: dotnet run --project examples/csharp/SchnorrDemo
+
+      - name: Rust
+        working-directory: examples/rust/age-proof
+        run: |
+          cargo test --release --locked
+          cargo build --release --locked
+          cargo run --release --locked -- demo
+
+      - name: Noir
+        working-directory: examples/noir/age-proof
+        run: |
+          npm ci
+          npm run build
+          npm test
+          npm run demo
+
+      - name: C# calling Rust and Noir
+        run: dotnet run --project examples/csharp/ToolchainDemo
