@@ -5,8 +5,8 @@ using System.Text.Json;
 public sealed record Credential(string Commitment, string Salt);
 
 /// <summary>
-/// Runs a proving tool as a separate process. The Rust and Noir tools accept the same commands and the
-/// same JSON, so one class can call both.
+/// Runs a proving tool as a separate process. Any tool that accepts the same commands and the same JSON
+/// can be called through this class.
 /// </summary>
 public sealed class ExternalProver(string name, string workingDirectory, string fileName, params string[] arguments)
 {

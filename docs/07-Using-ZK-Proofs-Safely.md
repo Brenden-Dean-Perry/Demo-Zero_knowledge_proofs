@@ -1,4 +1,4 @@
-[← Zero-Knowledge Proofs](../README.md) | [Previous: Calling Rust and Noir from C#](06-Calling-Rust-and-Noir-from-CSharp.md)
+[← Zero-Knowledge Proofs](../README.md) | [Previous: Calling Rust from C#](06-Calling-Rust-from-CSharp.md)
 
 # Using ZK proofs safely
 
@@ -49,7 +49,7 @@ Also compare the assumptions underneath. Schnorr, Bulletproofs, and UltraHonk al
 
 Try extending the examples:
 
-1. Add a country code to the Noir commitment, and prove it is on an allowed list.
+1. On Linux, macOS, or WSL, build the Noir circuit from lesson 5. Then add a country code to its commitment, and prove it is on an allowed list.
 2. Add a cheating test for your new rule. Then delete the rule and confirm that the test catches it.
 3. Turn the Rust tool into a small web service, and call it from C#.
 

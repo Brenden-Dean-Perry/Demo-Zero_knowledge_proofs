@@ -1,12 +1,12 @@
 [← Zero-Knowledge Proofs](../README.md) | [Previous: Circuits with Noir](05-Circuits-with-Noir.md) | [Next: Using ZK proofs safely →](07-Using-ZK-Proofs-Safely.md)
 
-# Calling Rust and Noir from C#
+# Calling Rust from C#
 
 Most proving tools are written in Rust, C++, or JavaScript. A .NET app can still use them: keep the business logic in C#, and hand the cryptography to an established tool.
 
 ## The design
 
-Both tools from the last two lessons accept the same three commands. Each reads one JSON object from standard input and writes one to standard output:
+The Rust tool from lesson 4 accepts three commands. Each reads one JSON object from standard input and writes one to standard output:
 
 | Command | Input | Output |
 | --- | --- | --- |
@@ -14,14 +14,13 @@ Both tools from the last two lessons accept the same three commands. Each reads 
 | `prove` | `birthDate`, `salt`, `commitment`, `cutoff`, `requestId` | `proof` |
 | `verify` | `commitment`, `cutoff`, `requestId`, `proof` | `valid` |
 
-Because the contract is the same, one C# class, [`ExternalProver`](../examples/csharp/ToolchainDemo/ExternalProver.cs), can drive both:
+One C# class, [`ExternalProver`](../examples/csharp/ToolchainDemo/ExternalProver.cs), wraps this contract:
 
 ```csharp
 var rust = new ExternalProver("Rust (Bulletproofs)", rustFolder, rustBinary);
-var noir = new ExternalProver("Noir (UltraHonk)", noirFolder, "node", "cli.mjs");
 ```
 
-The rest of the program doesn't know which one it is using. The proofs are not interchangeable, though: each verifier understands only its own system.
+Nothing in the class is specific to Rust. Any tool that accepts the same commands can be plugged in, such as a Noir prover wrapped in a small Node.js script. The rest of the program wouldn't know which one it is using. The proofs are not interchangeable, though: each verifier understands only its own system.
 
 Three details matter when you start a process that handles secrets:
 
@@ -51,13 +50,13 @@ In the demo, one program plays all three roles. In a real system they are separa
 
 ## Try it
 
-Build the [Rust](04-Commitments-and-Range-Proofs.md#try-it) and [Noir](05-Circuits-with-Noir.md#try-it) examples first, then:
+Build the [Rust example](04-Commitments-and-Range-Proofs.md#try-it) first, then:
 
 ```bash
 dotnet run --project examples/csharp/ToolchainDemo
 ```
 
-You should see this, with different timings:
+You should see this, with a different timing:
 
 ```text
 Rust (Bulletproofs)
@@ -65,15 +64,7 @@ Rust (Bulletproofs)
   commitment signed by issuer: True
   holder is 18 or older:       True
   replayed for a new request:  False
-
-Noir (UltraHonk)
-  proof: 14,656 bytes, created in 2,647 ms
-  commitment signed by issuer: True
-  holder is 18 or older:       True
-  replayed for a new request:  False
 ```
-
-To run only one of them, add `-- rust` or `-- noir` to the command.
 
 ## Other ways to connect them
 

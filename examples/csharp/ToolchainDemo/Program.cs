@@ -5,30 +5,12 @@ using System.Text;
 string examples = FindExamplesFolder();
 string rustFolder = Path.Combine(examples, "rust", "age-proof");
 string rustBinary = Path.Combine(rustFolder, "target", "release", OperatingSystem.IsWindows() ? "age-proof.exe" : "age-proof");
-string noirFolder = Path.Combine(examples, "noir", "age-proof");
 
 var rust = new ExternalProver("Rust (Bulletproofs)", rustFolder, rustBinary);
-var noir = new ExternalProver("Noir (UltraHonk)", noirFolder, "node", "cli.mjs");
-
-ExternalProver[]? provers = args switch
-{
-    [] => [rust, noir],
-    ["rust"] => [rust],
-    ["noir"] => [noir],
-    _ => null,
-};
-if (provers is null)
-{
-    Console.Error.WriteLine("usage: dotnet run [rust|noir]");
-    return 2;
-}
 
 try
 {
-    bool allPassed = true;
-    foreach (ExternalProver prover in provers)
-        allPassed &= await RunDemoAsync(prover);
-    return allPassed ? 0 : 1;
+    return await RunDemoAsync(rust) ? 0 : 1;
 }
 catch (Exception e) when (e is InvalidOperationException or TimeoutException)
 {

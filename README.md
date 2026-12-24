@@ -1,6 +1,6 @@
 # Zero-Knowledge Proofs
 
-A hands-on guide to what zero-knowledge proofs are and how to build them, with runnable examples in Python, C#, Rust, and Noir.
+A hands-on guide to what zero-knowledge proofs are and how to build them, with runnable examples in Python, C#, and Rust, and a look at circuits in Noir.
 
 ## What is a zero-knowledge proof?
 
@@ -34,7 +34,7 @@ The idea was theoretical at first. It became practical in steps: in 1986, Amos F
 
 ## What a ZKP does not do
 
-A proof covers exactly the statement you wrote, and nothing around it. "I know a birth date that matches this commitment" says nothing about whether the birth date is *yours* or *real*. Something else, such as a signature from a licensing office, has to supply that trust. This comes up again in [lesson 6](docs/06-Calling-Rust-and-Noir-from-CSharp.md) and [lesson 7](docs/07-Using-ZK-Proofs-Safely.md).
+A proof covers exactly the statement you wrote, and nothing around it. "I know a birth date that matches this commitment" says nothing about whether the birth date is *yours* or *real*. Something else, such as a signature from a licensing office, has to supply that trust. This comes up again in [lesson 6](docs/06-Calling-Rust-from-CSharp.md) and [lesson 7](docs/07-Using-ZK-Proofs-Safely.md).
 
 ## Lessons
 
@@ -46,11 +46,13 @@ Read them in order. Each one builds on terms from the one before.
 | [2. A real proof: Schnorr](docs/02-A-Real-Proof-Schnorr.md) | The math, with numbers you can check by hand | Python |
 | [3. Removing the conversation](docs/03-Removing-the-Conversation.md) | Non-interactive proofs, and how one missing hash input breaks them | C#, no packages |
 | [4. Commitments and range proofs](docs/04-Commitments-and-Range-Proofs.md) | Proving an age rule about a hidden date | Rust |
-| [5. Circuits with Noir](docs/05-Circuits-with-Noir.md) | Writing any statement as a program | Noir |
-| [6. Calling Rust and Noir from C#](docs/06-Calling-Rust-and-Noir-from-CSharp.md) | Using other toolchains from a .NET app | C# |
+| [5. Circuits with Noir](docs/05-Circuits-with-Noir.md) | Writing any statement as a program | Noir, read-only* |
+| [6. Calling Rust from C#](docs/06-Calling-Rust-from-CSharp.md) | Using other toolchains from a .NET app | C# |
 | [7. Using ZK proofs safely](docs/07-Using-ZK-Proofs-Safely.md) | Common mistakes, choosing a tool, and next steps | |
 
 Lessons 4 and 5 prove the **same statement** with two different kinds of proof system, so you can compare them.
+
+\* Lesson 5 has no runnable example, because Noir's tools don't run on Windows. It shows the complete circuit, and explains how to try it on Linux, macOS, or WSL.
 
 ## Run the examples
 
@@ -61,7 +63,6 @@ You only need the tools for the lessons you want to try.
 | [Python 3](https://www.python.org/downloads/) | Lessons 1 and 2 |
 | [.NET 10 SDK](https://dotnet.microsoft.com/download) | Lessons 3 and 6 |
 | [Rust](https://rustup.rs/) | Lessons 4 and 6 |
-| [Node.js 22 or later](https://nodejs.org/) | Lessons 5 and 6. The Noir compiler and prover install through npm |
 
 ```bash
 # Lessons 1 and 2
@@ -75,13 +76,7 @@ dotnet run --project examples/csharp/SchnorrDemo
 cargo test --release
 cargo run --release -- demo
 
-# Lesson 5 (from examples/noir/age-proof)
-npm install
-npm run build
-npm test
-npm run demo
-
-# Lesson 6 (after building lessons 4 and 5)
+# Lesson 6 (after building lesson 4)
 dotnet run --project examples/csharp/ToolchainDemo
 ```
 
