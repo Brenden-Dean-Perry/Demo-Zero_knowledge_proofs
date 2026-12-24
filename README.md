@@ -80,5 +80,7 @@ cargo run --release -- demo
 dotnet run --project examples/csharp/ToolchainDemo
 ```
 
+To run them all at once and get a pass/fail summary, run `.\run-examples.ps1` in PowerShell. Each example exits with an error if a result differs from what its lesson expects. Examples whose tool isn't installed are skipped.
+
 > [!WARNING]
 > This is teaching code. It hasn't been audited, and some of it is broken on purpose to show what goes wrong. Don't use it to protect real secrets.

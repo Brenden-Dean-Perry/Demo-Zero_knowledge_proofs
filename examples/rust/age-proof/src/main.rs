@@ -72,11 +72,18 @@ fn demo() -> Result<(), Box<dyn Error>> {
 
     println!("commitment: {}", hex::encode(commitment.as_bytes()));
     println!("proof size: {} bytes", proof.to_bytes().len());
-    println!("born on or before {cutoff}: {}", verify(commitment, cutoff, "request-1", &proof));
-    println!("replayed for another request: {}", verify(commitment, cutoff, "request-2", &proof));
+    let valid = verify(commitment, cutoff, "request-1", &proof);
+    let replayed = verify(commitment, cutoff, "request-2", &proof);
+    println!("born on or before {cutoff}: {valid}");
+    println!("replayed for another request: {replayed}");
 
     let (minor_commitment, minor_salt) = commit(2015_06_01);
     let lie = prove(birth_date, minor_salt, cutoff, "request-1")?;
-    println!("minor claiming a 1990 birth date: {}", verify(minor_commitment, cutoff, "request-1", &lie));
+    let lie_accepted = verify(minor_commitment, cutoff, "request-1", &lie);
+    println!("minor claiming a 1990 birth date: {lie_accepted}");
+
+    if !valid || replayed || lie_accepted {
+        return Err("unexpected result: see the output above".into());
+    }
     Ok(())
 }
