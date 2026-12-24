@@ -27,13 +27,17 @@ public static class Schnorr
         return new Proof(r, s);
     }
 
-    public static bool Verify(BigInteger publicKey, Proof proof, string context)
+    public static bool Verify(BigInteger publicKey, Proof proof, string context) =>
+        VerifyWithChallenge(publicKey, proof, Challenge(publicKey, proof.Commitment, context));
+
+    /// <summary>Checks G^s == r * y^e for a given challenge. Shared with <see cref="WeakSchnorr"/>,
+    /// so the only difference between the two verifiers is how the challenge is computed.</summary>
+    internal static bool VerifyWithChallenge(BigInteger publicKey, Proof proof, BigInteger e)
     {
         // Check untrusted input before doing arithmetic with it.
         if (!Group.Contains(publicKey) || !Group.Contains(proof.Commitment)) return false;
         if (proof.Response < 0 || proof.Response >= Group.Q) return false;
 
-        BigInteger e = Challenge(publicKey, proof.Commitment, context);
         BigInteger left = Group.Pow(Group.G, proof.Response);
         BigInteger right = proof.Commitment * Group.Pow(publicKey, e) % Group.P;
         return left == right;

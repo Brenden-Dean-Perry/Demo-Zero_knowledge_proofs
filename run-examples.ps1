@@ -15,12 +15,16 @@ function Invoke-Example {
         [string] $Name,
         [string] $Tool,
         [string] $Folder,
-        [scriptblock[]] $Commands
+        [scriptblock[]] $Commands,
+        [string] $SkipReason
     )
 
     Write-Host "`n=== $Name" -ForegroundColor Cyan
-    if (-not $Tool -or -not (Get-Command $Tool -ErrorAction SilentlyContinue)) {
-        Write-Host "skipped: '$Tool' is not installed" -ForegroundColor Yellow
+    if (-not $SkipReason -and -not ($Tool -and (Get-Command $Tool -ErrorAction SilentlyContinue))) {
+        $SkipReason = "'$Tool' is not installed"
+    }
+    if ($SkipReason) {
+        Write-Host "skipped: $SkipReason" -ForegroundColor Yellow
         $results.Add([pscustomobject]@{ Example = $Name; Result = 'skipped' })
         return
     }
@@ -50,14 +54,9 @@ Invoke-Example 'Lesson 4: range proof (Rust)' 'cargo' 'examples/rust/age-proof' 
 )
 
 # Lesson 6 calls the Rust program built for lesson 4.
-$rustBuilt = ($results | Where-Object { $_.Example -like 'Lesson 4*' }).Result -eq 'passed'
-if ($rustBuilt) {
-    Invoke-Example 'Lesson 6: calling Rust from C#' 'dotnet' 'examples/csharp/ToolchainDemo' @({ dotnet run })
-}
-else {
-    Write-Host "`n=== Lesson 6: calling Rust from C#`nskipped: needs lesson 4 to pass first" -ForegroundColor Yellow
-    $results.Add([pscustomobject]@{ Example = 'Lesson 6: calling Rust from C#'; Result = 'skipped' })
-}
+$rustBuilt = $results[-1].Result -eq 'passed'
+Invoke-Example 'Lesson 6: calling Rust from C#' 'dotnet' 'examples/csharp/ToolchainDemo' @({ dotnet run }) `
+    -SkipReason $(if (-not $rustBuilt) { 'needs lesson 4 to pass first' })
 
 Write-Host "`n=== Summary" -ForegroundColor Cyan
 $results | Format-Table -AutoSize | Out-String | Write-Host

@@ -6,20 +6,16 @@ using System.Numerics;
 /// </summary>
 public static class WeakSchnorr
 {
-    public static bool Verify(BigInteger publicKey, Proof proof)
-    {
-        if (!Group.Contains(publicKey) || !Group.Contains(proof.Commitment)) return false;
-        BigInteger e = Schnorr.Hash(Schnorr.ToBytes(proof.Commitment)); // the public key is missing
-        return Group.Pow(Group.G, proof.Response)
-            == proof.Commitment * Group.Pow(publicKey, e) % Group.P;
-    }
+    /// <summary>The same checks as <see cref="Schnorr.Verify"/>, with a weaker challenge.</summary>
+    public static bool Verify(BigInteger publicKey, Proof proof) =>
+        Schnorr.VerifyWithChallenge(publicKey, proof, Challenge(proof.Commitment));
 
     public static (BigInteger PublicKey, Proof Proof) Forge()
     {
         // Squaring lands in the subgroup without telling us the exponent of r.
         BigInteger r = BigInteger.ModPow(Group.RandomExponent(), 2, Group.P);
         BigInteger s = Group.RandomExponent();
-        BigInteger e = Schnorr.Hash(Schnorr.ToBytes(r));
+        BigInteger e = Challenge(r);
 
         // The challenge is already fixed, so solve G^s = r * y^e for y.
         BigInteger inverseOfR = Group.Pow(r, Group.P - 2);
@@ -27,4 +23,7 @@ public static class WeakSchnorr
         BigInteger y = Group.Pow(Group.Pow(Group.G, s) * inverseOfR % Group.P, inverseOfE);
         return (y, new Proof(r, s));
     }
+
+    /// <summary>The mistake: only the commitment is hashed. The public key is missing.</summary>
+    private static BigInteger Challenge(BigInteger commitment) => Schnorr.Hash(Schnorr.ToBytes(commitment));
 }

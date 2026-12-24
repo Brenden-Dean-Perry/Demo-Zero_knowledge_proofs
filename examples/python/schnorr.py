@@ -23,8 +23,9 @@ def honest_run() -> bool:
     print(f"   public key y = {y}, commitment r = {r}, challenge e = {e}, response s = {s}")
     print(f"   left side  G^s     = {pow(G, s, P)}")
     print(f"   right side r * y^e = {r * pow(y, e, P) % P}")
-    print(f"   accepted: {verify(y, r, e, s)}")
-    return verify(y, r, e, s)
+    accepted = verify(y, r, e, s)
+    print(f"   accepted: {accepted}")
+    return accepted
 
 
 def cheater() -> bool:
